@@ -41,10 +41,9 @@ This routine implements the dual method of Goldfarb and Idnani (1982, 1983) for 
          iterations, the second one says how many constraints were
          deleted after they became active
 """
-function solveQP(dmat::AbstractMatrix{T}, dvec::AbstractArray{T},
-    Amat::AbstractMatrix{T}, bvec::AbstractArray{T};
-    meq::Int = 0, factorized::Bool = false)::Tuple{AbstractArray{T},AbstractArray{T},T,AbstractArray{Int},Int,AbstractArray{Int}} where {T} #sol, lagr, crval, iact, nact, iter
-    return solveQP!(Matrix(dmat), Vector(dvec), Amat, Vector(bvec); meq = meq, factorized = factorized)
+function solveQP(dmat, dvec, Amat, bvec; kwargs...)
+    T = promote_type(eltype(dmat), eltype(dvec), eltype(Amat), eltype(bvec))
+    return solveQP!(Matrix{T}(dmat), Vector{T}(dvec), Matrix{T}(Amat), Vector{T}(bvec); kwargs...)
 end
 
 """
@@ -209,7 +208,7 @@ function qpgen2!(dmat::AbstractMatrix{T}, dvec::AbstractArray{T}, fddmat::Int, n
     l = 2 * n + trunc(Int, (r * (r + 5)) / 2) + 2 * q + 1
     crval = zero(T)
     nact = 0
-    vsmall = 2 * eps(T) #we deviate here from original Fortran code based on Powell guess
+    vsmall = 2 * eps(real(T)) #we deviate here from original Fortran code based on Powell guess; use real(T) for AD compatibility
 
       #
     # store the initial dvec to calculate below the unconstrained minima of
@@ -754,4 +753,3 @@ function qpgen2!(dmat::AbstractMatrix{T}, dvec::AbstractArray{T}, fddmat::Int, n
     @goto L55
     return (sol, lagr, crval, iact, nact, iter, ierr)
 end
-
