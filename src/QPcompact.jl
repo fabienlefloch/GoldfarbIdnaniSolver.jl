@@ -51,10 +51,16 @@ export solveQPcompact!, solveQPcompact, convertSparse
     # Tip
 Amat and Aind may be created from a Julia sparse matrix through the convertSparse(A) function where A is a standard Julia sparse matrix.
 """
-function solveQPcompact(dmat::AbstractMatrix{T}, dvec::AbstractArray{T},
-    Amat::AbstractMatrix{T}, Aind::AbstractMatrix{Int}, bvec::AbstractArray{T};
-    meq::Int = 0, factorized::Bool = false)::Tuple{AbstractArray{T},AbstractArray{T},T,AbstractArray{Int},Int,AbstractArray{Int}} where {T} #sol, lagr, crval, iact, nact, iter
-    return solveQPcompact!(Matrix(dmat), Vector(dvec), Amat, Aind, Vector(bvec), meq = meq, factorized = factorized)
+function solveQPcompact(dmat, dvec, Amat, Aind, bvec; kwargs...)
+    T = promote_type(eltype(dmat), eltype(dvec), eltype(Amat), eltype(bvec))
+    return solveQPcompact!(
+        Matrix{T}(dmat),
+        Vector{T}(dvec),
+        Matrix{T}(Amat),
+        Matrix{Int}(Aind),
+        Vector{T}(bvec);
+        kwargs...,
+    )
 end
 
 """
@@ -289,7 +295,7 @@ function qpgen1!(dmat::AbstractMatrix{T}, dvec::AbstractArray{T}, fddmat::Int, n
     l = 2 * n + trunc(Int, (r * (r + 5)) / 2) + 2 * q + 1
     crval = zero(T)
     nact = 0
-    vsmall = 2 * eps(T) #we deviate here from original Fortran code based on Powell guess
+    vsmall = 2 * eps(real(T)) #we deviate here from original Fortran code based on Powell guess; use real(T) for AD compatibility
 
     #
     # store the initial dvec to calculate below the unconstrained minima of
