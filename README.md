@@ -38,7 +38,7 @@ The solveQPcompact function implements the dual method of Goldfarb and Idnani (1
  ## Example
 A good example that shows the performance of the solver is to find the convex set closest to a set of financial option prices. This ensures the so-called arbitrage-free property of the option prices, see [An arbitrage-free interpolation of class C2 for option prices](https://arxiv.org/abs/2004.08650).
 
-In terms of code, we fill up the constraints in the sparse matrix G, and associated vector h. The D matrix is simply a diagonal matrix of squared weights, here we input the inverse square root directly. And then we call the `GoldfarbIrdaniSolver`
+In terms of code, we fill up the constraints in the sparse matrix G, and associated vector h. The D matrix is simply a diagonal matrix of squared weights, here we input the inverse square root directly. And then we call the `GoldfarbIdnaniSolver`
 
  ```julia
 using GoldfarbIdnaniSolver, SparseArrays, LinearAlgebra

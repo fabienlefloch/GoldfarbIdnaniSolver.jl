@@ -85,6 +85,7 @@ end
     @test iter[1] == 2
 
 end
+include("properties.jl")
 include("smallrandom.jl")
 include("convexcallslarge.jl")
 include("convexcalls.jl")
